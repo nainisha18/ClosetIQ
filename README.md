@@ -1,195 +1,112 @@
-# ClosetIQ — Personal Digital Wardrobe
+ClosetIQ
+A personal digital wardrobe and outfit styling web application.
 
-A simple wardrobe-management web application built with Flask, PostgreSQL, HTML, CSS and JavaScript.
-
-## Included features
-
-- User registration and login
-- Password hashing and basic password-strength rules
-- A blush-themed personal home page with recent wardrobe pieces and recent wear history
-- Add, edit and delete wardrobe items
-- Clothing categories, clickable colour swatches (two main colours and multiple accents), seasons, occasions and garment fit style
-- Photo upload, camera capture, preview and optional local background removal
-- Support for complete clothing sets as one wardrobe entry
-- Search and category filtering
-- Private image storage through Supabase Storage
-- Local image-storage fallback for development
-- Mark an item as worn and view its wear history
-- Edit profile and fashion preferences
-- Style Studio: select or drag wardrobe items into a freeform outfit canvas; resize, rotate and arrange layers
-- Lookbook: save, reopen, edit or delete outfits without duplicating clothing photos
-- Photo correction: rotate existing or new photos, trim transparent margins and correct camera orientation
-
-## Updating from ClosetIQ_Updated (keep your existing wardrobe)
-
-1. Stop the current Flask server (Ctrl+C in its terminal).
-2. Extract this ZIP into a **new folder**. Keep the previous project as a backup.
-3. Copy your existing private `.env` file into the new ClosetIQ folder, alongside `app.py`. If you used local image storage instead of Supabase Storage, copy the existing `local_uploads` folder too.
-4. In your existing Supabase project, open **SQL Editor → New query**. Paste and run the contents of **migration_style_studio.sql** once. It creates only two new tables and does not delete or overwrite your existing clothing items, photos, accounts or wear records.
-5. In the folder containing `app.py`, run these commands:
-
-```powershell
-python -m pip install -r requirements.txt
-python app.py
-```
-
-6. Sign in with your existing account. Open **Style studio** or **Lookbook** in the top navigation.
-
-For a fresh installation, run `schema.sql` instead; it includes the new tables. The migration is additive and safe to rerun against the previous ZIP's schema. If you manually changed your database table IDs/types, back up and reconcile those changes first.
-
-### Fixing clothing photos you already saved
-
-Open **My wardrobe → click the item → Clothing photo**. Choose **Rotate left** or **Rotate right** until it is upright. Use **Trim empty edges** to crop transparent margins around the cutout. Preview each change; **Use original** restores the previous photo before saving. Click **Save changes** to replace the image without removing the wardrobe record.
-
-New uploaded photos have their camera EXIF orientation corrected automatically, and transparent images are trimmed automatically when saved. Rotation is deliberately user-controlled: the app cannot reliably tell a folded pair of jeans from an upright one. A folded or rumpled garment remains folded or rumpled; no artificial clothing details are generated. For the cleanest result, lay the garment flat and use a contrasting background before capturing it.
-
-If you have already installed background removal, no additional AI model is needed for these controls. The optional background-removal package is still installed separately via `requirements-background.txt`.
-
-### Using Style Studio
-
-- Click a wardrobe piece (or drag it from the picker) to add it to the canvas.
-- Filter available pieces by category, occasion or name/colour.
-- Drag an item to move it. Select the item and use the size and rotation sliders or the layer controls. On a keyboard, focus a canvas piece and use arrow keys to move it.
-- Pick a canvas colour; enter an outfit name and an optional occasion. Save it.
-- In Lookbook, reopen or delete a saved outfit. Deleting an outfit does not delete its clothes. Deleting a wardrobe item removes that piece from any linked outfits.
-- A canvas holds up to 20 distinct wardrobe pieces. Only positions, sizes, rotation, layer order and wardrobe item IDs are saved — no duplicate photos or AI-generated looks.
-
-The planner and AI styling engine are intentionally not included in this version.
-
-## 1. Requirements
-
-- Python 3.11 or 3.12 recommended (especially for optional image removal)
-- A Supabase project (PostgreSQL database)
-- A Supabase Storage bucket named `closet-images` (private)
-
-## 2. Set up the project
-
-Open this folder in VS Code.
-
-Create and activate a virtual environment:
-
-### Windows PowerShell
-
-```powershell
+ClosetIQ helps users organise their clothes, create outfits from items they already own, and keep track of what they wear. It was developed as a BCA internship project using Python and Flask.
+Problem statement
+People often have plenty of clothes but still struggle to decide what to wear. A physical wardrobe makes it difficult to view every item at once, remember previous outfits, and experiment with new combinations. ClosetIQ brings these tasks together in a digital wardrobe and a simple visual outfit editor.
+Features
+Module	Functionality
+User accounts	Registration, login, password hashing and editable fashion preferences
+Digital wardrobe	Add, edit, search, filter and delete clothing items
+Clothing details	Categories, multiple colours, seasons, occasions, fit, brand and purchase details
+Photo editor	Upload or capture photos, remove backgrounds optionally, rotate images and trim transparent edges
+Style Studio	Arrange clothing on a canvas by dragging, resizing, rotating and changing layer order
+Lookbook	Name, save, reopen, edit and delete outfit combinations
+Wear history	Record when individual clothes are worn and view previous wear activity
+Personal overview	See recently added clothing and recently worn items
+Style Studio is a manual outfit builder, not an automatic AI outfit generator. Users can experiment freely with their own clothes without relying on a recommendation engine.
+Technology stack
+Layer	Technology
+Frontend	HTML, CSS, JavaScript, Jinja templates
+Backend	Python, Flask
+Database	PostgreSQL (Supabase), psycopg
+Image storage	Supabase Storage
+Image processing	Pillow; optional rembg background removal
+Authentication	Flask sessions and Werkzeug password hashing
+How it works
+1. Register or log in to your account.
+2. Add clothing items with photos and relevant details.
+3. Open Style Studio and select or drag pieces onto the outfit canvas.
+4. Adjust their sizes, positions, rotation and layer order.
+5. Name and save the outfit to your Lookbook.
+6. Reopen saved outfits or record individual clothing items as worn.
+Outfits reference existing wardrobe items rather than storing extra copies of their photos.
+Database design
+Table	Purpose
+users	User profiles and password hashes
+user_preferences	Preferred styles and occasions
+clothing_items	Clothing details and stored image references
+wear_logs	Individual item wear history
+outfits	Saved outfit names, occasions and canvas backgrounds
+outfit_pieces	Clothing references and saved canvas positions, sizes, rotations and layers
+Each user can own multiple clothing items and outfits. The outfit_pieces table links outfits to their clothing items, allowing the same item to appear in multiple outfits.
+Getting started
+1. Prerequisites
+- Python 3.11 or 3.12 recommended
+- Git
+- A Supabase project with a PostgreSQL database
+- A private Supabase Storage bucket named closet-images (for cloud image storage)
+2. Clone the repository and install dependencies
+git clone https://github.com/nainisha18/ClosetIQ.git
+cd ClosetIQ
 python -m venv venv
 .\venv\Scripts\Activate.ps1
-```
-
-Install packages:
-
-```powershell
 python -m pip install -r requirements.txt
-```
+On macOS/Linux, activate the virtual environment with source venv/bin/activate.
+3. Set up the database and image storage
+1. Open SQL Editor in your Supabase project.
+2. Run the contents of [schema.sql](schema.sql) to create the required tables.
+3. Create a private Storage bucket called closet-images that allows JPEG, PNG and WebP files up to 5 MB.
+If upgrading an earlier ClosetIQ installation with the original database schema, run [migration_style_studio.sql](migration_style_studio.sql) instead of creating a fresh database. Back up existing data first if the schema has been customised.
+4. Configure environment variables
+Create a file called .env in the project root (next to app.py) and replace the following placeholders with your own settings:
+FLASK_SECRET_KEY=your-generated-random-secret
+FLASK_DEBUG=true
+COOKIE_SECURE=false
 
-## 3. Configure environment variables
+DATABASE_URL=your-supabase-postgresql-connection-string
+SUPABASE_URL=https://your-project-id.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your-server-side-service-role-key
+SUPABASE_BUCKET=closet-images
+Generate a random Flask secret key with:
+python -c "import secrets; print(secrets.token_hex(32))"
+Use the PostgreSQL connection string provided by your Supabase project. The service-role key is for the Flask backend only. Never commit your real .env file or expose credentials in frontend code.
 
-1. Copy `.env.example` and rename the copy to `.env`.
-2. Add your Supabase PostgreSQL connection string as `DATABASE_URL`.
-3. Add your Supabase project URL and service-role key.
-4. Keep `.env` private. Never upload it to GitHub or share screenshots containing credentials.
-5. Keep the Storage bucket private. The service-role key must only be used by the Flask backend.
-
-The application uses a private bucket and generates short-lived signed image URLs. The new outfit tables enable row-level security; use the same privileged server-side PostgreSQL connection from your earlier project, not the public API key. The configured bucket should allow JPEG, PNG and WebP images, with a 5 MB file-size limit.
-
-If Supabase Storage credentials are not configured, the app uses a local `local_uploads` folder for development images. This fallback is not intended for deployment.
-
-## 4. Create the database tables
-
-In Supabase:
-1. Open **SQL Editor**.
-2. Open `schema.sql` from this project.
-3. Copy its contents into a new SQL query.
-4. Run the query.
-
-This creates the tables:
-- `users`
-- `user_preferences`
-- `clothing_items`
-- `wear_logs`
-- `outfits`
-- `outfit_pieces`
-
-If you already have older ClosetIQ tables with different columns, do not blindly run this schema over them. Back up your existing database and reconcile the schema first.
-
-## 5. Run the application
-
-```powershell
-python app.py
-```
-
-Open:
-
-http://127.0.0.1:5000
-
-Register a new account and start adding wardrobe items.
-
-## 6. Clothing categories and data
-
-A complete outfit (for example, a blazer and matching palazzo) can be stored as one item under **Sets**. Individual garments can still be stored separately.
-
-The item form supports:
-- Two main colours
-- Optional accent colours
-- Multiple seasons
-- Multiple occasions, including Ethnic
-- Garment fit style (Regular Fit, Slim Fit, Loose Fit, Oversized, Crop, Fitted, Relaxed, Longline, Custom)
-
-## 7. Photo upload, capture and background removal
-
-- Upload photo opens your device's file picker.
-- Capture photo opens the browser camera where supported. Grant camera permission, position the garment and take a photo. On mobile or when camera access is unavailable, try the device camera picker. Direct camera access requires localhost or HTTPS and a working camera.
-- After choosing or capturing your photo, click **Remove background** to preview a transparent PNG. Use **Use original** to undo before saving. Existing items can also be opened in Edit and processed. Only the version you choose when saving is stored (the old image is replaced if you change it). Rotate or trim photos using the editor controls before saving.
-- For the optional background-removal feature, install these packages in the same Python environment you run Flask with:
-
-```powershell
+If Supabase Storage credentials are not configured, uploaded images are saved in the local local_uploads/ directory for development. The PostgreSQL database connection is still required.
+5. Enable optional background removal
+The project works without the background-removal model. To enable it, install the optional dependencies:
 python -m pip install -r requirements-background.txt
-```
-
-Restart Flask after installing. The lightweight U2-Net model (u2netp) downloads on the first use; this requires an internet connection and may take a while. The installed rembg library runs the model on your own Flask machine, so it does not send your clothing photos to an external background-removal API. Photos are uploaded to your configured Supabase bucket only when you save the item.
-
-Background removal is optional: if the package or model is unavailable, the app keeps your original photo and displays an error in the form. Complex or busy backgrounds can produce imperfect cutouts; try a photograph of the garment on a plain contrasting background. The user can preview and keep the original instead.
-
-## 8. Important security notes
-
-- Passwords are stored as hashes, not plain text.
-- User-owned database queries are scoped to the logged-in user.
-- The Supabase Storage bucket should remain private.
-- The service-role key is a server secret. Never put it in frontend JavaScript.
-- Before deployment, set a strong random `FLASK_SECRET_KEY`, turn off Flask debug mode, and set `COOKIE_SECURE=true` when using HTTPS.
-- This is an internship starter project, not a security-audited production service. Add CSRF protection, rate limiting, email verification and a production WSGI server before public production use.
-
-## 9. Suggested first test
-
-1. Register an account.
-2. Add one top and one complete set. Try both image upload and camera capture, select two main colours and two accents, and try removing a background.
-3. Search for an item by name.
-4. Filter by category.
-5. Edit an item and replace its image.
-6. Mark an item as worn.
-7. Open its wear history.
-8. Update your profile preferences.
-9. Open a wardrobe item with a sideways photo; rotate and trim it, then save.
-10. Add two pieces to the Style Studio, move, resize, rotate and layer them, then save to Lookbook.
-11. Reopen the outfit and confirm its arrangement is preserved. Edit it and save again.
-12. Delete the outfit and confirm its wardrobe pieces are unchanged. Delete a test wardrobe item and confirm it disappears.
-
-Optional local helper tests (no database or background removal required):
-
-```powershell
+The lightweight U2-Net model downloads on first use. Background removal then runs on the machine hosting Flask; garment photos are not sent to a separate background-removal API. Camera capture requires browser permission and localhost or HTTPS.
+6. Run ClosetIQ
+python app.py
+Open http://127.0.0.1:5000, create an account and add your first piece.
+Project structure
+ClosetIQ/
+├── app.py                      # Flask routes and database operations
+├── image_tools.py              # Photo validation, correction and background removal
+├── outfit_tools.py             # Outfit layout validation
+├── schema.sql                  # Database schema
+├── migration_style_studio.sql  # Additive update for older installations
+├── requirements.txt
+├── requirements-background.txt
+├── templates/                  # Jinja HTML templates
+├── static/
+│   ├── css/style.css
+│   └── js/
+│       ├── app.js
+│       └── studio.js
+└── tests/test_helpers.py
+Testing
+Run the included unit tests for image correction and outfit layout validation:
 python -m unittest discover -s tests
-```
+For a manual test, create an account, add clothing photos, build and save an outfit, reopen it from the Lookbook, and verify that deleting the outfit does not delete the original clothing items.
+Current limitations and future scope
+- AI-assisted styling: Explore a fashion compatibility model to suggest outfit combinations.
+- Outfit planner: Schedule saved outfits for upcoming dates and occasions.
+- Wardrobe insights: Add statistics on most-worn and rarely worn pieces.
+- Photo correction: Automatic camera orientation and transparent-edge trimming are supported, but users rotate sideways garments themselves; the editor does not unfold or reshape clothing.
+Security and privacy
+Passwords are hashed, wardrobe and outfit operations are scoped to the signed-in user, and cloud photos use a private storage bucket with signed image URLs. Local uploads and environment credentials are excluded by .gitignore.
 
-## Troubleshooting
-
-### Database password authentication failed
-Check that the password in `DATABASE_URL` is the current database password for your Supabase project. Use the connection string shown in Supabase's Connect panel. Do not paste the password into chat.
-
-### Image upload fails
-Check `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_BUCKET`. Confirm the private bucket exists and accepts JPEG, PNG and WebP images up to 5 MB.
-
-### Import error
-Activate the virtual environment and run:
-
-```powershell
-python -m pip install -r requirements.txt
-```
+ClosetIQ is a local development and educational project. Before public production deployment, configure a strong secret key, disable Flask debug mode, use HTTPS with secure cookies, and strengthen protections such as CSRF, rate limiting, and account verification.
+Developed as a BCA internship project.
