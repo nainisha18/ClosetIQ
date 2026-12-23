@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}My Lookbook · ClosetIQ{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><h1>My lookbook</h1><p class="muted">All the looks you've put together, ready to wear again.</p></div>
+  <a class="btn btn-dark" href="{{ url_for('style_studio') }}">＋ Create outfit</a>
+</header>
+{% if outfits %}
+<div class="lookbook-grid">
+  {% for outfit in outfits %}
+  <article class="look-card">
+    <a href="{{ url_for('style_studio', outfit_id=outfit.id) }}" class="studio-board board-{{ outfit.background }} look-preview" aria-label="Edit {{ outfit.name }}">
+      {% for piece in outfit.pieces %}
+        <div class="canvas-piece look-piece" style="left:{{ piece.x }}%;top:{{ piece.y }}%;width:{{ piece.width }}%;z-index:{{ piece.layer + 1 }}">
+          {% if piece.image_url %}<img loading="lazy" src="{{ piece.image_url }}" alt="{{ piece.name }}" style="transform:rotate({{ piece.rotation }}deg)">{% else %}<span style="transform:rotate({{ piece.rotation }}deg)">{{ piece.name }}</span>{% endif %}
+        </div>
+      {% else %}
+        <div class="canvas-empty"><span>♡</span><p>Add wardrobe pieces to this outfit.</p></div>
+      {% endfor %}
+    </a>
+    <div class="look-details"><div><h2>{{ outfit.name }}</h2><p>{{ outfit.occasion or 'Any occasion' }} · {{ outfit.pieces|length }} {{ 'piece' if outfit.pieces|length == 1 else 'pieces' }}</p></div>
+      <a class="icon-button" href="{{ url_for('style_studio', outfit_id=outfit.id) }}" aria-label="Edit {{ outfit.name }}">↗</a>
+    </div>
+    <div class="look-actions"><a class="small-action" href="{{ url_for('style_studio', outfit_id=outfit.id) }}">Edit outfit</a>
+      <form method="POST" action="{{ url_for('delete_outfit', outfit_id=outfit.id) }}" onsubmit="return confirm('Remove this outfit? Your wardrobe pieces will stay saved.')"><input type="hidden" name="csrf_token" value="{{ delete_token }}"><button type="submit" class="small-action delete-look">Delete</button></form>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><span class="empty-icon">♡</span><h2>Your first look awaits</h2><p>Create an outfit from the clothes you already own.</p><a class="btn btn-dark" href="{{ url_for('style_studio') }}">Create your first outfit</a></div>
+{% endif %}
+{% endblock %}

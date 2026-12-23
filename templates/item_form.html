@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% macro palette_group(field, title, choices, current, multiple=false) %}
+<fieldset class="palette-group" data-palette="{{ field }}">
+  <legend>{{ title }}</legend>
+  <div class="swatch-grid">
+    {% if not multiple %}
+    <label class="swatch-label none-swatch">
+      <input type="radio" name="{{ field }}" value="" {% if not current %}checked{% endif %}>
+      <span class="swatch-circle">×</span><small>None</small>
+    </label>
+    {% endif %}
+    {% for name, hex in choices %}
+    <label class="swatch-label">
+      <input type="{{ 'checkbox' if multiple else 'radio' }}" name="{{ field }}" value="{{ name }}" {% if (multiple and name in current) or (not multiple and name == current) %}checked{% endif %}>
+      <span class="swatch-circle" style="--swatch:{{ hex }}"></span><small>{{ name }}</small>
+    </label>
+    {% endfor %}
+    {% for name in ([current] if not multiple and current else current if multiple else []) %}
+      {% if name and name not in choices|map(attribute=0)|list %}
+      <label class="swatch-label none-swatch"><input type="{{ 'checkbox' if multiple else 'radio' }}" name="{{ field }}" value="{{ name }}" checked><span class="swatch-circle">?</span><small>{{ name }}</small></label>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <p class="colour-summary" aria-live="polite"></p>
+</fieldset>
+{% endmacro %}
+{% block title %}{{ mode }} clothing · ClosetIQ{% endblock %}
+{% block content %}
+<header class="page-header item-form-header">
+  <div><h1>{{ 'Add a new piece' if mode == 'Add' else 'Edit your piece' }}</h1><p class="muted">Save the details of your clothing in your wardrobe.</p></div>
+  <a class="btn btn-outline" href="{{ url_for('wardrobe') }}">← My wardrobe</a>
+</header>
+<form method="POST" enctype="multipart/form-data" class="content-form item-form" id="item-form">
+  <div class="form-section">
+    <h2>Item details</h2>
+    <div class="form-grid">
+      <label>Item name<input name="name" required maxlength="120" value="{{ item.name if item else '' }}" placeholder="e.g. Pink linen kurta"></label>
+      <label>Category<select name="category" required><option value="">Choose category</option>{% for c in ['Tops','Bottoms','Dresses','Sets','Shoes','Accessories','Outerwear','Other'] %}<option value="{{ c }}" {% if item and item.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+      <label>Brand <span class="optional">(optional)</span><input name="brand" maxlength="100" value="{{ item.brand if item and item.brand else '' }}" placeholder="Brand name"></label>
+      <label>Garment fit <span class="optional">(optional)</span><select name="fit_style"><option value="">Choose fit</option>{% for f in ['Regular Fit','Slim Fit','Loose Fit','Oversized','Crop','Fitted','Relaxed','Longline','Custom'] %}<option value="{{ f }}" {% if item and item.fit_style == f %}selected{% endif %}>{{ f }}</option>{% endfor %}</select></label>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h2>Clothing photo</h2>
+    <div class="photo-editor" id="photo-editor" data-remove-url="{{ url_for('remove_photo_background') }}" data-adjust-url="{{ url_for('adjust_photo') }}" {% if item and item.image_url %}data-original="{{ item.image_url }}" data-item-id="{{ item.id }}"{% endif %}>
+      <div class="photo-preview" id="photo-preview">
+        <img id="preview-image" {% if item and item.image_url %}src="{{ item.image_url }}"{% else %}hidden{% endif %} alt="Clothing preview">
+        <div class="photo-placeholder" id="photo-placeholder" {% if item and item.image_url %}hidden{% endif %}><span>♡</span> No photo selected</div>
+      </div>
+      <div class="photo-controls">
+        <div class="photo-buttons">
+          <label class="btn btn-outline file-button"><span aria-hidden="true">↑</span> Upload photo<input type="file" id="image-upload" name="image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"></label>
+          <button type="button" id="camera-button" class="btn btn-outline"><span aria-hidden="true">◎</span> Capture photo</button>
+          <input type="file" id="camera-file" name="image_camera" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+        </div>
+        <p class="muted helper">JPG, PNG or WebP · up to 5 MB</p>
+        <div class="photo-buttons">
+          <button type="button" id="remove-bg" class="btn btn-soft" {% if not (item and item.image_url) %}disabled{% endif %}>✧ Remove background</button>
+        </div>
+        <div class="photo-buttons photo-adjust-buttons">
+          <button type="button" id="rotate-left" class="btn btn-outline">↶ Rotate left</button>
+          <button type="button" id="rotate-right" class="btn btn-outline">Rotate right ↷</button>
+          <button type="button" id="tidy-photo" class="btn btn-outline">Trim empty edges</button>
+        </div>
+        <div class="photo-buttons photo-adjust-buttons">
+          <button type="button" id="restore-photo" class="btn btn-outline" hidden>Use original</button>
+          <button type="button" id="clear-photo" class="text-button" hidden>Clear new photo</button>
+        </div>
+        <p id="photo-status" class="helper muted" role="status" aria-live="polite">Turn the garment upright, remove its background and trim empty edges before saving.</p>
+      </div>
+    </div>
+    <dialog id="camera-dialog" class="camera-dialog">
+      <h2>Capture your clothing</h2>
+      <video id="camera-video" autoplay playsinline muted></video>
+      <p id="camera-message" class="helper muted" role="status">Allow camera access to take a photo.</p>
+      <div class="photo-buttons"><button type="button" class="btn btn-dark" id="take-photo" disabled>Take photo</button><button type="button" class="btn btn-outline" id="camera-cancel">Cancel</button><button type="button" class="text-button" id="camera-fallback">Use device camera picker</button></div>
+    </dialog>
+    <noscript><p class="hint">Enable JavaScript to preview photos, rotate/trim photos, capture from the camera, or remove backgrounds.</p></noscript>
+  </div>
+
+  <div class="form-section">
+    <h2>Pick your colours</h2>
+    <p class="muted helper colour-help">Choose up to two main colours and as many accent colours as you like.</p>
+    <div class="palette-tabs" id="palette-tabs" hidden aria-label="Colour selection">
+      <button type="button" class="palette-tab active" data-target="color_main_1">Main colour 1</button>
+      <button type="button" class="palette-tab" data-target="color_main_2">Main colour 2</button>
+      <button type="button" class="palette-tab" data-target="accent_colors">Accent colours</button>
+    </div>
+    {% set palette = [('White','#ffffff'),('Cream','#f6ead6'),('Beige','#d4c0a1'),('Tan','#bf906b'),('Brown','#785344'),('Black','#28252c'),('Grey','#a3a0a6'),('Blush pink','#f0b9c9'),('Pink','#e775a5'),('Dusty rose','#c98291'),('Red','#c93e4d'),('Maroon','#763046'),('Peach','#f2b59b'),('Orange','#e9994d'),('Yellow','#f3d35b'),('Olive','#82844c'),('Sage','#acbb9b'),('Green','#4d906c'),('Mint','#bce2d4'),('Teal','#397c81'),('Sky blue','#a4cde9'),('Blue','#527fb9'),('Navy','#293e67'),('Lavender','#c5b4e5'),('Purple','#8c6299'),('Gold','#c7a452'),('Silver','#c5c9d0')] %}
+    {{ palette_group('color_main_1', 'Main colour 1', palette, item.color_main_1 if item and item.color_main_1 else '') }}
+    {{ palette_group('color_main_2', 'Main colour 2', palette, item.color_main_2 if item and item.color_main_2 else '') }}
+    {{ palette_group('accent_colors', 'Accent colours', palette, item.accent_colors if item and item.accent_colors else [], true) }}
+    <div class="selected-colours" id="selected-colours" aria-live="polite" hidden></div>
+  </div>
+
+  <div class="form-section">
+    <h2>When do you wear it?</h2>
+    <p class="field-title">Season</p>
+    <div class="check-grid">{% for value in ['Summer','Winter','Monsoon','All seasons'] %}<label class="check-option"><input type="checkbox" name="season" value="{{ value }}" {% if item and value in item.season %}checked{% endif %}><span>{{ value }}</span></label>{% endfor %}</div>
+    <p class="field-title">Occasion</p>
+    <div class="check-grid">{% for value in ['Casual','College','Work','Party','Wedding','Ethnic','Festive','Travel','Formal','Daily wear'] %}<label class="check-option"><input type="checkbox" name="occasion" value="{{ value }}" {% if item and (value in item.occasion or (value == 'Ethnic' and 'Marriage' in item.occasion)) %}checked{% endif %}><span>{{ value }}</span></label>{% endfor %}</div>
+  </div>
+
+  <div class="form-section">
+    <h2>Purchase & notes</h2>
+    <div class="form-grid">
+      <label>Purchase price <span class="optional">(optional)</span><input type="number" name="purchase_price" min="0" step="0.01" value="{{ item.purchase_price if item and item.purchase_price is not none else '' }}" placeholder="₹"></label>
+      <label>Purchase date <span class="optional">(optional)</span><input type="date" name="purchased_on" value="{{ item.purchased_on if item and item.purchased_on else '' }}"></label>
+    </div>
+    <label>Notes <span class="optional">(optional)</span><textarea name="notes" rows="3" placeholder="Anything you'd like to remember…">{{ item.notes if item and item.notes else '' }}</textarea></label>
+  </div>
+  <div class="form-footer"><button class="btn btn-dark" id="save-item" type="submit">{{ 'Add to wardrobe' if mode == 'Add' else 'Save changes' }}</button><a class="btn btn-outline" href="{{ url_for('wardrobe') }}">Cancel</a>{% if item %}<button class="btn btn-danger" type="submit" form="delete-form">Delete item</button>{% endif %}</div>
+</form>
+{% if item %}<form id="delete-form" method="POST" action="{{ url_for('delete_item', item_id=item.id) }}" onsubmit="return confirm('Delete this clothing item?')"></form>{% endif %}
+{% endblock %}

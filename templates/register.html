@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Create account · ClosetIQ{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <a class="brand auth-brand" href="{{ url_for('register') }}">closet<span>iq</span><i>.</i></a>
+  <p class="eyebrow">MAKE ROOM FOR WHAT YOU OWN</p>
+  <h1>Create your account.</h1>
+  <p class="muted">A calmer way to keep track of your wardrobe.</p>
+  <form method="POST" class="form-stack">
+    <label>Full name<input name="name" placeholder="Your name" required autocomplete="name"></label>
+    <label>Email address<input type="email" name="email" placeholder="you@example.com" required autocomplete="email"></label>
+    <div class="form-grid">
+      <label>Phone number <span class="optional">(optional)</span><input name="phone" placeholder="Phone number"></label>
+      <label>Gender <span class="optional">(optional)</span><select name="gender"><option value="">Prefer not to say</option><option>Female</option><option>Male</option><option>Non-binary</option><option>Other</option></select></label>
+    </div>
+    <label>Password<input type="password" name="password" placeholder="Create a strong password" required minlength="8" autocomplete="new-password"><small class="hint">At least 8 characters, 1 uppercase letter, 1 number and 1 special character.</small></label>
+    <button class="btn btn-dark full" type="submit">Create account</button>
+  </form>
+  <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</div>
+{% endblock %}

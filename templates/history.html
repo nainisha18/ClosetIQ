@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Wear history · ClosetIQ{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">CLOTHING ACTIVITY</p><h1>Wear history</h1><p class="muted">{{ item.name }} · {{ item.category }}</p></div><a class="btn btn-outline" href="{{ url_for('wardrobe') }}">← Back to wardrobe</a></header>
+<div class="simple-panel">
+  <h2>Recorded wear dates</h2>
+  {% if logs %}
+  <ul class="history-list">{% for log in logs %}<li><span>♡</span><strong>{{ log.worn_on.strftime('%d %B %Y') }}</strong></li>{% endfor %}</ul>
+  {% else %}<p class="muted">No wear activity recorded yet. Mark this item as worn from your wardrobe.</p>{% endif %}
+</div>
+{% endblock %}

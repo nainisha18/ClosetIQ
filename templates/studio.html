@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Style Studio · ClosetIQ{% endblock %}
+{% block content %}
+<header class="page-header studio-header">
+  <div><h1>{{ 'Edit outfit' if outfit_id else 'Style studio' }}</h1><p class="muted">Put together a look using pieces you already own.</p></div>
+  <a href="{{ url_for('lookbook') }}" class="btn btn-outline">My lookbook →</a>
+</header>
+<div class="studio-layout" id="style-studio" data-save-url="{{ url_for('style_studio', outfit_id=outfit_id) if outfit_id else url_for('style_studio') }}">
+  <aside class="studio-picker studio-panel">
+    <div class="studio-panel-title"><h2>My wardrobe</h2><span class="muted" id="picker-count"></span></div>
+    <div class="studio-filters">
+      <input id="picker-search" type="search" placeholder="Search items or colours" aria-label="Search wardrobe">
+      <select id="picker-category" aria-label="Filter category"><option value="">All categories</option>{% for category in items|map(attribute='category')|unique|sort %}<option>{{ category }}</option>{% endfor %}</select>
+      <select id="picker-occasion" aria-label="Filter occasion"><option value="">Any occasion</option>{% for occasion in occasions %}<option>{{ occasion }}</option>{% endfor %}</select>
+    </div>
+    <div class="studio-items" id="picker-items"></div>
+    <p id="picker-empty" class="muted helper" hidden>No matching pieces.</p>
+    {% if not items %}<a class="btn btn-outline full" href="{{ url_for('add_item') }}">Add clothing</a>{% endif %}
+    <p class="helper muted">Click a piece or drag it onto the canvas.</p>
+  </aside>
+  <section class="studio-workspace">
+    <div class="canvas-top"><h2>Outfit canvas</h2><span id="piece-count" class="muted"></span></div>
+    <div class="studio-board board-ivory" id="studio-board" aria-label="Outfit canvas">
+      <div id="canvas-empty" class="canvas-empty"><span>♡</span><strong>Start with a piece</strong><p>Choose something from your wardrobe.</p></div>
+      <div id="canvas-pieces" class="canvas-pieces"></div>
+    </div>
+    <p class="helper muted studio-canvas-hint">Drag to move. Select a piece to resize, rotate or layer it.</p>
+  </section>
+  <aside class="studio-inspector studio-panel">
+    <form id="outfit-form">
+      <h2>Make it yours</h2>
+      <label for="outfit-name">Outfit name</label><input id="outfit-name" maxlength="120" required placeholder="e.g. Coffee date">
+      <label for="outfit-occasion">Occasion</label><select id="outfit-occasion"><option value="">Choose occasion</option>{% for occasion in occasions %}<option>{{ occasion }}</option>{% endfor %}</select>
+      <fieldset class="canvas-colours"><legend>Canvas colour</legend>
+        {% for bg in backgrounds %}<label class="canvas-colour" title="{{ bg|capitalize }}"><input type="radio" name="board-background" value="{{ bg }}" aria-label="{{ bg|capitalize }}"><span class="board-{{ bg }}"></span></label>{% endfor %}
+      </fieldset>
+      <div class="piece-tools" id="piece-tools">
+        <h3 id="selected-name">Select a piece</h3>
+        <p id="selection-hint" class="helper muted">Click a piece on the canvas to adjust it.</p>
+        <div id="selection-controls" hidden>
+          <label for="piece-size">Size <span id="size-value"></span></label><input id="piece-size" type="range" min="12" max="80" step="1">
+          <label for="piece-rotation">Rotation <span id="rotation-value"></span></label><input id="piece-rotation" type="range" min="-180" max="180" step="1">
+          <div class="piece-actions"><button type="button" class="btn btn-outline" id="piece-left" title="Rotate left">↶ 90°</button><button type="button" class="btn btn-outline" id="piece-right" title="Rotate right">90° ↷</button></div>
+          <div class="piece-actions"><button type="button" class="btn btn-outline" id="piece-front">Bring front</button><button type="button" class="btn btn-outline" id="piece-back">Send back</button></div>
+          <button type="button" id="piece-remove" class="btn btn-danger full">Remove piece</button>
+        </div>
+      </div>
+      <p id="studio-status" class="helper muted" role="status" aria-live="polite"></p>
+      <button class="btn btn-dark full" type="submit" id="save-outfit">♡ Save outfit</button>
+      <button type="button" id="clear-board" class="text-button full">Clear canvas</button>
+    </form>
+  </aside>
+</div>
+<noscript><p class="flash error">Enable JavaScript to arrange and save outfits.</p></noscript>
+<script type="application/json" id="studio-data">{{ {'items': items, 'initial': initial, 'start_id': start_id}|tojson }}</script>
+<script src="{{ url_for('static', filename='js/studio.js') }}" defer></script>
+{% endblock %}

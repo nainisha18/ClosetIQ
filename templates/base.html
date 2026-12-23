@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fff8f7">
+  <title>{% block title %}ClosetIQ{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% if session.get('user_id') %}
+<header class="site-header">
+  <div class="nav-shell">
+    <a class="brand" href="{{ url_for('dashboard') }}">closet<span>iq</span><i>.</i></a>
+    <nav aria-label="Main navigation">
+      <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">My space</a>
+      <a href="{{ url_for('wardrobe') }}" class="{% if request.endpoint in ['wardrobe','add_item','edit_item','wear_history'] %}active{% endif %}">My wardrobe</a>
+      <a href="{{ url_for('style_studio') }}" class="{% if request.endpoint == 'style_studio' %}active{% endif %}">Style studio</a>
+      <a href="{{ url_for('lookbook') }}" class="{% if request.endpoint == 'lookbook' %}active{% endif %}">Lookbook</a>
+      <a href="{{ url_for('profile') }}" class="{% if request.endpoint == 'profile' %}active{% endif %}">Profile</a>
+    </nav>
+    <div class="nav-account">
+      <a class="avatar" href="{{ url_for('profile') }}" aria-label="Your profile">{{ session.get('user_name','U')[:1]|upper }}</a>
+      <a class="logout-link" href="{{ url_for('logout') }}">Log out</a>
+    </div>
+  </div>
+</header>
+{% endif %}
+<main class="{% if session.get('user_id') %}main-content{% else %}auth-main{% endif %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="flash-wrap" aria-live="polite">
+      {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+    </div>{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

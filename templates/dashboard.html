@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}My space · ClosetIQ{% endblock %}
+{% block content %}
+<section class="welcome-hero">
+  <div class="welcome-copy">
+    <h1>Hello, {{ session.get('user_name', 'there').split()[0] }} <span class="hello-heart">♡</span></h1>
+    <p>Make the most of the pieces you already love.</p>
+    <div class="hero-actions">
+      <a class="btn btn-dark" href="{{ url_for('add_item') }}">＋ Add a piece</a>
+      <a class="btn btn-outline" href="{{ url_for('style_studio') }}">Style an outfit</a>
+    </div>
+  </div>
+  <div class="closet-summary">
+    <span class="summary-label">Your wardrobe</span>
+    <div class="summary-count">{{ stats.total_items }} <span>{{ 'piece' if stats.total_items == 1 else 'pieces' }}</span></div>
+    <p>{{ stats.categories }} {{ 'category' if stats.categories == 1 else 'categories' }} · {{ worn_count }} {{ 'wear' if worn_count == 1 else 'wears' }} in the last 30 days</p>
+  </div>
+</section>
+
+<div class="home-grid">
+  <section class="style-invite"><div><h2>Your personal lookbook</h2><p>Keep your favourite combinations in one place.</p></div><a class="btn btn-outline" href="{{ url_for('lookbook') }}">Open lookbook →</a></section>
+  <section class="home-collection">
+    <div class="section-heading"><h2>Recently added</h2><a class="text-link" href="{{ url_for('wardrobe') }}">View all →</a></div>
+    {% if recent %}
+    <div class="item-grid home-items">
+      {% for item in recent %}
+      <article class="item-card">
+        <a href="{{ url_for('edit_item', item_id=item.id) }}" class="item-photo">
+          {% if item.image_url %}<img src="{{ item.image_url }}" alt="{{ item.name }}">{% else %}<div class="image-placeholder">♡</div>{% endif %}
+        </a>
+        <div class="item-info"><div><h3>{{ item.name }}</h3><p>{{ item.category }}</p></div>
+          <form method="POST" action="{{ url_for('mark_worn', item_id=item.id) }}"><button class="icon-button" type="submit" aria-label="Mark {{ item.name }} as worn" title="Mark as worn">♡</button></form>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><div class="empty-icon">♡</div><h2>Make room for your favourites</h2><p>Add the first piece from your real wardrobe.</p><a class="btn btn-dark" href="{{ url_for('add_item') }}">Add your first item</a></div>
+    {% endif %}
+  </section>
+  <section class="home-worn">
+    <div class="section-heading"><h2>Recently worn</h2></div>
+    {% if recent_worn %}
+    <div class="wear-preview-list">
+      {% for item in recent_worn %}
+      <a class="wear-preview" href="{{ url_for('wear_history', item_id=item.id) }}">
+        <div class="wear-thumb">{% if item.image_url %}<img src="{{ item.image_url }}" alt="">{% else %}♡{% endif %}</div>
+        <div><strong>{{ item.name }}</strong><small>{{ item.last_worn.strftime('%d %b %Y') }}</small></div><span class="wear-arrow">→</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="wear-empty"><span class="empty-icon">♡</span><p>When you mark a piece as worn, it'll appear here.</p><a class="text-link" href="{{ url_for('wardrobe') }}">Open my wardrobe →</a></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

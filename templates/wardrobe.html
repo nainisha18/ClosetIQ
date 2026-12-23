@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}My wardrobe · ClosetIQ{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><p class="eyebrow">YOUR COLLECTION</p><h1>My wardrobe</h1><p class="muted">Everything you own, organised in one place.</p></div>
+  <a class="btn btn-dark" href="{{ url_for('add_item') }}">＋ Add clothing</a>
+</header>
+<form class="filter-bar" method="GET">
+  <input type="search" name="q" value="{{ search }}" placeholder="Search by item, brand or colour…">
+  <select name="category"><option value="">All categories</option>{% for category in categories %}<option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select>
+  <button class="btn btn-outline" type="submit">Search</button>
+  {% if search or selected_category %}<a class="clear-link" href="{{ url_for('wardrobe') }}">Clear</a>{% endif %}
+</form>
+{% if items %}
+<div class="item-grid">
+  {% for item in items %}
+  <article class="item-card">
+    <a href="{{ url_for('edit_item', item_id=item.id) }}" class="item-photo">
+      {% if item.image_url %}<img src="{{ item.image_url }}" alt="{{ item.name }}">{% else %}<div class="image-placeholder">✧</div>{% endif %}
+    </a>
+    <div class="item-info">
+      <div><h3>{{ item.name }}</h3><p>{{ item.category }}{% if item.brand %} · {{ item.brand }}{% endif %}</p></div>
+      <a class="icon-button" href="{{ url_for('edit_item', item_id=item.id) }}" title="Edit item">↗</a>
+    </div>
+    <div class="item-actions">
+      <a class="small-action" href="{{ url_for('style_studio', item=item.id) }}">✧ Style this</a>
+      <form method="POST" action="{{ url_for('mark_worn', item_id=item.id) }}"><button class="small-action" type="submit">♡ Mark worn</button></form>
+      <a class="small-action" href="{{ url_for('wear_history', item_id=item.id) }}">History</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><div class="empty-icon">⌕</div><h2>No clothing found.</h2><p>Try a different search, or add an item to your wardrobe.</p><a class="btn btn-dark" href="{{ url_for('add_item') }}">Add clothing</a></div>
+{% endif %}
+{% endblock %}

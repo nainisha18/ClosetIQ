@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Log in · ClosetIQ{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <a class="brand auth-brand" href="{{ url_for('login') }}">closet<span>iq</span><i>.</i></a>
+  <p class="eyebrow">YOUR WARDROBE, IN ONE PLACE</p>
+  <h1>Welcome back.</h1>
+  <p class="muted">Log in to continue organising your wardrobe.</p>
+  <form method="POST" class="form-stack">
+    <label>Email address<input type="email" name="email" placeholder="you@example.com" required autocomplete="email"></label>
+    <label>Password<input type="password" name="password" placeholder="Enter your password" required autocomplete="current-password"></label>
+    <button class="btn btn-dark full" type="submit">Log in</button>
+  </form>
+  <p class="auth-switch">New to ClosetIQ? <a href="{{ url_for('register') }}">Create an account</a></p>
+</div>
+{% endblock %}
